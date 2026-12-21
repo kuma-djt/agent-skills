@@ -27,6 +27,10 @@ A few notes on fit:
 - **design-kit-router** assumes the outside tools in its table are installed on the Claude Code side. Without them it still explains the routing, but the handoff prompts point at tools you may not have.
 - **design-floor**, **jury-score** and **design-kit-router** were written to work in chat with no tooling. The full upstream versions they adapt run in Claude Code.
 
+## Kitchen kit
+
+[`kitchen/`](kitchen/README.md) holds a project template and a check that says whether a project is set up to run the same build loop as the others: a rules file, an intent file, a PR gate with a ledger of misses, and a `gate.toml` naming its checks, hard stops and look-and-feel paths.
+
 ## Install
 
 Copy any skill folder into your Claude Code skills folder:
