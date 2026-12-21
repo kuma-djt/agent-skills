@@ -17,9 +17,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - name: Test the kit check
+      - name: Test the kit check and the gate
         working-directory: kitchen
-        run: python -m unittest test_check.py
+        run: python -m unittest test_check.py test_gate.py
       - name: The template is caught as not filled in
         run: |
           d=$(mktemp -d)
