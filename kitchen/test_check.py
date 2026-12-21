@@ -37,6 +37,18 @@ class GateToml(unittest.TestCase):
         problems = check.gate_problems(GOOD.replace("[look]\npaths = []", ""))
         self.assertTrue(any("[look] paths is missing" in p for p in problems))
 
+    def test_a_wrongly_typed_section_or_value_is_reported_not_raised(self):
+        cases = {
+            "kitchen = 1\n": "[kitchen] must be a table",
+            'checks = "cargo test"\n': "[checks] must be a table",
+            "look = []\n": "[look] must be a table",
+            'hard_stop_lines = ["x"]\n': "[[hard_stop_lines]] must be tables",
+        }
+        for toml, problem in cases.items():
+            self.assertTrue(any(problem in p for p in check.gate_problems(toml)), toml)
+        problems = check.gate_problems(GOOD.replace('autonomy = "drive"', 'autonomy = ["drive"]'))
+        self.assertTrue(any("autonomy must be one of" in p for p in problems))
+
     def test_a_file_that_does_not_parse_says_so(self):
         self.assertTrue(check.gate_problems("[kitchen")[0].startswith("gate.toml does not parse"))
 
