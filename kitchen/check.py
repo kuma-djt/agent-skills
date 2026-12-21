@@ -68,6 +68,25 @@ def gate_problems(text):
     else:
         for meaning, patterns in stops.items():
             problems += regex_problems(f"gate.toml: [hard_stops] {meaning!r}", patterns)
+    for i, stop in enumerate(gate.get("hard_stop_lines", [])):
+        where = f"gate.toml: [[hard_stop_lines]] {i + 1}"
+        if not isinstance(stop.get("means"), str) or not isinstance(stop.get("pattern"), str):
+            problems.append(f"{where} needs a pattern and what it means")
+            continue
+        problems += regex_problems(where, [stop["pattern"], stop.get("paths", "")])
+        if stop.get("signs", "+") not in ("+", "+-"):
+            problems.append(f'{where}: signs must be "+" or "+-"')
+    shortcuts = gate.get("shortcuts", {})
+    if not isinstance(shortcuts, dict) or not all(isinstance(v, str) for v in shortcuts.values()):
+        problems.append("gate.toml: [shortcuts] maps each pattern to what it means")
+    else:
+        problems += regex_problems("gate.toml: [shortcuts]", list(shortcuts))
+    exempt = gate.get("lines", {}).get("exempt", [])
+    if not isinstance(exempt, list) or not all(isinstance(p, str) for p in exempt):
+        problems.append("gate.toml: [lines] exempt must be a list of file paths")
+    wait = gate.get("review", {}).get("codex_wait_minutes", 0)
+    if not isinstance(wait, int) or isinstance(wait, bool) or wait < 0:
+        problems.append("gate.toml: [review] codex_wait_minutes must be a whole number, 0 for no wait")
     look = gate.get("look", {})
     if "paths" not in look:
         problems.append("gate.toml: [look] paths is missing (an empty list says the project has no look to protect)")

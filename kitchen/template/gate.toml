@@ -21,6 +21,22 @@ run = [
 # file are always hard stops, whether or not they are listed here.
 "a dependency" = []
 
+# Optional: changed lines that are hard stops, for example a new CI package.
+# [[hard_stop_lines]]
+# pattern = "pip install|apt-get install"
+# paths = "^\\.github/workflows/"   # regular expression; "" means any file
+# signs = "+"                       # "+" added lines only, "+-" added or removed
+# means = "a CI dependency"
+
+[shortcuts]
+# Added lines that fail the gate unless they carry "gate: allow <reason>".
+# Pattern = what it means. Add the project's language-specific ones.
+'\b(TODO|FIXME|XXX)\b' = "a deferred fix"
+
+[review]
+# Minutes to wait for Codex's review of the head commit. 0 means the gate does not wait for it.
+codex_wait_minutes = 0
+
 [look]
 # Files that carry the look and feel: styles, design tokens, assets, words shown
 # to users. A change to any of them is a hard stop and needs before-and-after
