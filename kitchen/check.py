@@ -18,6 +18,7 @@ from pathlib import Path
 TEMPLATE = Path(__file__).resolve().parent / "template"
 FILES = ["docs/standing-rules.md", "docs/intent.md", "docs/pr-gate.md", "gate.toml"]
 AUTONOMY = {"drive", "merge-safe", "auto"}
+TABLES = ["kitchen", "checks", "hard_stops", "shortcuts", "lines", "review", "look"]
 PLACEHOLDER = "replace with this project's"
 
 
@@ -51,23 +52,25 @@ def gate_problems(text):
         gate = tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
         return [f"gate.toml does not parse: {e}"]
-    problems = []
+    # Every check below reads these as tables, so a wrongly typed one is reported on its own.
+    problems = [f"gate.toml: [{t}] must be a table" for t in TABLES if not isinstance(gate.get(t, {}), dict)]
+    lines = gate.get("hard_stop_lines", [])
+    if not isinstance(lines, list) or not all(isinstance(stop, dict) for stop in lines):
+        problems.append("gate.toml: [[hard_stop_lines]] must be tables, each with a pattern and what it means")
+    if problems:
+        return problems
     kitchen = gate.get("kitchen", {})
     if kitchen.get("version") != 1:
         problems.append("gate.toml: [kitchen] version must be 1")
-    if kitchen.get("autonomy") not in AUTONOMY:
+    if not isinstance(kitchen.get("autonomy"), str) or kitchen["autonomy"] not in AUTONOMY:
         problems.append(f"gate.toml: [kitchen] autonomy must be one of {', '.join(sorted(AUTONOMY))}")
     run = gate.get("checks", {}).get("run")
     if not isinstance(run, list) or not run or not all(isinstance(c, str) and c.strip() for c in run):
         problems.append("gate.toml: [checks] run must list at least one command")
     elif any(PLACEHOLDER in c for c in run):
         problems.append("gate.toml: [checks] run still holds the template's placeholder")
-    stops = gate.get("hard_stops", {})
-    if not isinstance(stops, dict):
-        problems.append("gate.toml: [hard_stops] must be a table")
-    else:
-        for meaning, patterns in stops.items():
-            problems += regex_problems(f"gate.toml: [hard_stops] {meaning!r}", patterns)
+    for meaning, patterns in gate.get("hard_stops", {}).items():
+        problems += regex_problems(f"gate.toml: [hard_stops] {meaning!r}", patterns)
     for i, stop in enumerate(gate.get("hard_stop_lines", [])):
         where = f"gate.toml: [[hard_stop_lines]] {i + 1}"
         if not isinstance(stop.get("means"), str) or not isinstance(stop.get("pattern"), str):
@@ -77,7 +80,7 @@ def gate_problems(text):
         if stop.get("signs", "+") not in ("+", "+-"):
             problems.append(f'{where}: signs must be "+" or "+-"')
     shortcuts = gate.get("shortcuts", {})
-    if not isinstance(shortcuts, dict) or not all(isinstance(v, str) for v in shortcuts.values()):
+    if not all(isinstance(v, str) for v in shortcuts.values()):
         problems.append("gate.toml: [shortcuts] maps each pattern to what it means")
     else:
         problems += regex_problems("gate.toml: [shortcuts]", list(shortcuts))
