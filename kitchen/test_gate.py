@@ -4,6 +4,8 @@ Run from this folder: python3 -m unittest test_gate.py
 """
 
 import os
+import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -186,6 +188,38 @@ class ReadsGit(unittest.TestCase):
             return gate.hard_stops(CONFIG, paths, gate.changed_lines(paths, "HEAD~1"))
 
         self.assertEqual(self.in_repo(work), ["a dependency: package.json", "the look: app/thème/new look.css"])
+
+    def test_a_file_that_is_not_utf8_is_read_and_its_bytes_still_count(self):
+        def work():
+            def latin1(name, text):
+                with open(os.fsdecode(name), "w", encoding="latin-1") as f:
+                    f.write(text)
+                gate.git("add", ".")
+                gate.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x")
+                return gate.git("rev-parse", "HEAD").strip()
+
+            main = self.commit("README", "x\n")
+            first = latin1(b"caf\xe9.txt", "VERSION \xe9\n")
+            paths = gate.changed_paths(main)
+            stops = gate.hard_stops(CONFIG, paths, gate.changed_lines(paths, main))
+            second = latin1(b"caf\xe9.txt", "VERSION \xe8\n")
+            return len(stops), gate.same_change(first, first, main), gate.same_change(first, second, main)
+
+        self.assertEqual(self.in_repo(work), (1, True, False))
+
+    def test_a_shortcut_beside_bytes_that_are_not_utf8_is_printed(self):
+        def work():
+            self.commit("gate.toml", SETTINGS)
+            with open("a.csv", "wb") as f:
+                f.write(b"TODO \xff\n")
+            gate.git("add", ".")
+            gate.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x")
+            self.commit("body.md", "")
+            return subprocess.run([sys.executable, gate.__file__, "--body", "body.md", "--base", "HEAD~2"],
+                                  capture_output=True, encoding="utf-8")
+
+        done = self.in_repo(work)
+        self.assertIn("a.csv adds a deferred fix: TODO \\udcff", done.stdout, done.stderr)
 
     def test_tests_functions_jobs_and_files_are_anchors(self):
         def work():

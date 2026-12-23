@@ -109,8 +109,11 @@ def gh_pages(path, key=None):
         page += 1
 
 
-def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+def git(*args, stdin=None):
+    """Git's output. Bytes that are not UTF-8 are escaped, not replaced, so a file name still opens
+    its file and two different bytes stay different."""
+    return subprocess.run(["git", *args], input=stdin, capture_output=True, encoding="utf-8",
+                          errors="surrogateescape", check=True).stdout
 
 
 def changed_paths(base, head="HEAD"):
@@ -215,8 +218,7 @@ def same_change(a, b, base):
     counts: it can change what a string holds."""
     def patch_id(commit):
         diff = git("diff", git("merge-base", base, commit).strip(), commit)
-        out = subprocess.run(["git", "patch-id", "--verbatim"], input=diff, capture_output=True, text=True).stdout
-        return out.split()[:1]
+        return git("patch-id", "--verbatim", stdin=diff).split()[:1]
 
     try:
         change = patch_id(a)
@@ -343,6 +345,8 @@ def main():
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     ap.add_argument("--config", default="gate.toml", help="the repo's gate settings")
     args = ap.parse_args()
+    # Findings quote the PR's own lines, which may hold bytes that are not UTF-8.
+    sys.stdout.reconfigure(errors="backslashreplace")
     config = load(args.config)
     if args.ready:
         if not args.repo:
