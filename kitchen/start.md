@@ -1,6 +1,6 @@
 # Starting a project on the kit
 
-Two blocks to copy. Use either one; they say the same thing. The instructions block goes into a project's standing instructions (a Claude project's instructions, a `CLAUDE.md`, an `AGENTS.md`), so every chat in the project starts from it. The opening prompt is for a project whose instructions you cannot set ahead of time: paste it as the first message, and it sets the instructions up itself.
+Three things to copy: an instructions block, an opening prompt that sets it up, and a short lead-in for a prompt that already says the job. The instructions block goes into a project's standing instructions (a Claude project's instructions, a `CLAUDE.md`, an `AGENTS.md`), so every chat in the project starts from it. The opening prompt is for a project whose instructions you cannot set ahead of time: paste it as the first message, and it sets the instructions up itself.
 
 Fill in the lines in angle brackets. Leave the rest as it is unless the project needs something different, and say why in the project's `docs/standing-rules.md` when it does.
 
@@ -40,6 +40,14 @@ Set this project up on the kitchen kit before any other work.
 3. Then ask me about the intent line, one question at a time, until you can say it back and I agree. Write nothing into docs/intent.md until I do.
 
 Build nothing until step 3 is done.
+```
+
+## When another prompt already says the job
+
+A handoff prompt written elsewhere says what to build and what to read first. It should not also carry how work runs. Put these lines above it, unchanged, and leave the job to the handoff:
+
+```
+Before the job below: save the kitchen instructions block (kitchen/start.md in github.com/kuma-djt/agent-skills) as this project's standing instructions, with this intent line: <one line>. If the project has a repo, run kitchen/check.py against it; if the kit is missing, set it up with --init on a branch and ask me for the hard stops and look paths. Then do the job below. Where it says to confirm something with me first, that still holds.
 ```
 
 ## What each part is for
