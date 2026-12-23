@@ -19,6 +19,8 @@ python3 kitchen/check.py --init path/to/project
 
 This copies in every kit file the project is missing (it never overwrites one), then reports what is still not ready. Fill in the files until the report says `kitchen kit present`.
 
+To make a new project's chats run this way from the first message, give it the instructions block or the opening prompt in [start.md](start.md).
+
 ## Check a project
 
 ```
