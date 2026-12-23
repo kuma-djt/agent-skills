@@ -34,7 +34,7 @@ Set this project up on the kitchen kit before any other work.
 
 2. If the project has a repo: get kitchen/ from github.com/kuma-djt/agent-skills and run `python3 kitchen/check.py <repo>`.
    - "kitchen kit present": read the three docs files and gate.toml, and tell me in five lines what they say.
-   - Anything else: run it again with --init, fill in the checks in gate.toml from the repo's own build, test and lint commands, and write the rules you can see the repo already follows into docs/standing-rules.md. Leave docs/intent.md's tables empty. Put it on a branch and show me the diff. Ask me for the hard stops and the look paths; do not guess them.
+   - Anything else: run it again with --init, fill in the checks in gate.toml from the repo's own build, test and lint commands, and write the rules you can see the repo already follows into docs/standing-rules.md. --init never overwrites a file, and neither do you: keep everything an existing kit file already holds, above all docs/intent.md. In an intent file --init has just created, leave the tables empty. Put it on a branch and show me the diff. Ask me for the hard stops and the look paths; do not guess them.
    If there is no repo yet, skip this step and say so.
 
 3. Then ask me about the intent line, one question at a time, until you can say it back and I agree. Write nothing into docs/intent.md until I do.
