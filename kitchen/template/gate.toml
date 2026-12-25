@@ -42,3 +42,14 @@ codex_wait_minutes = 0
 # to users. A change to any of them is a hard stop and needs before-and-after
 # screenshots in the PR.
 paths = []
+
+# Optional: what a look path may not add, from the ui-rules skill. Pattern = what it means.
+# A line keeps one only with "gate: allow <reason>". These suit CSS and HTML; write the
+# project's own for its stack, and add one whenever the owner catches what a pattern can hold.
+# [look.avoid]
+# '-gradient\(' = "a gradient"
+# 'border-(left|right|inline-start|inline-end):[^;]*\d(px|rem)' = "a side border used as an accent"
+# 'text-transform:\s*uppercase' = "forced capitals"
+# 'transition:\s*all\b' = "transition: all"
+# '>\s*(Submit|OK|Click here)\s*<' = "a button that does not name its action"
+# 'Sparkles|\u2728' = "a sparkle icon"

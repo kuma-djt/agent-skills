@@ -95,6 +95,11 @@ def gate_problems(text):
         problems.append("gate.toml: [look] paths is missing (an empty list says the project has no look to protect)")
     else:
         problems += regex_problems("gate.toml: [look] paths", look["paths"])
+    avoid = look.get("avoid", {})
+    if not isinstance(avoid, dict) or not all(isinstance(v, str) for v in avoid.values()):
+        problems.append("gate.toml: [look.avoid] maps each pattern to what it means")
+    else:
+        problems += regex_problems("gate.toml: [look.avoid]", list(avoid))
     return problems
 
 

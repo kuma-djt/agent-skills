@@ -37,6 +37,12 @@ class GateToml(unittest.TestCase):
         problems = check.gate_problems(GOOD.replace("[look]\npaths = []", ""))
         self.assertTrue(any("[look] paths is missing" in p for p in problems))
 
+    def test_look_avoid_maps_valid_patterns_to_what_they_mean(self):
+        self.assertEqual(check.gate_problems(GOOD + "[look.avoid]\n'-gradient\\(' = \"a gradient\"\n"), [])
+        self.assertTrue(any("[look.avoid] maps" in p for p in check.gate_problems(GOOD + "[look.avoid]\nx = 1\n")))
+        self.assertTrue(any("[look.avoid]" in p and "not a valid" in p
+                            for p in check.gate_problems(GOOD + "[look.avoid]\n'a(' = \"x\"\n")))
+
     def test_a_wrongly_typed_section_or_value_is_reported_not_raised(self):
         cases = {
             "kitchen = 1\n": "[kitchen] must be a table",

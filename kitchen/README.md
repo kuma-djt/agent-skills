@@ -31,7 +31,7 @@ Exit 0 when the kit is present and `gate.toml` is usable, 1 with one line per pr
 
 ## The gate
 
-`gate.py` is the PR gate every kitchen repo runs: claims anchored to real checks, review threads resolved, no shortcuts in added lines, screenshots for a look change, and the hard stops listed on every run. What differs between repos comes from its `gate.toml`.
+`gate.py` is the PR gate every kitchen repo runs: claims anchored to real checks, review threads resolved, no shortcuts in added lines, screenshots for a look change, none of the repo's `[look.avoid]` patterns added to a look path, and the hard stops listed on every run. What differs between repos comes from its `gate.toml`.
 
 ```
 python3 kitchen/gate.py --body pr-body.md --base origin/main   # locally, before pushing

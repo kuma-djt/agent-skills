@@ -16,6 +16,7 @@ A set of skills for Claude Code and other agents that read `SKILL.md` files. Eac
 | [phase-closeout](phase-closeout/SKILL.md) | Closes out a build phase: back up, settle branches, stop leftover processes, clear disk, tidy. |
 | [release-check](release-check/SKILL.md) | Checks a GitHub release or newly public repo the way a signed-out stranger would. Reports only. |
 | [design-doctrine](design-doctrine/SKILL.md) | Design and review doctrine: Don Norman usability, James Reason latent errors, Swiss cheese defenses. |
+| [ui-rules](ui-rules/SKILL.md) | Rules for any screen an agent builds or changes: text, less UI, layout, behavior, consistency. Runs with design-doctrine. |
 | [design-floor](design-floor/SKILL.md) | Visual craft floor for pages, dashboards, decks and mockups built in chat. |
 | [jury-score](jury-score/SKILL.md) | Scores a site or artifact the way a web design award jury would, from screenshots. |
 | [design-kit-router](design-kit-router/SKILL.md) | Picks the right outside design, motion or 3D tool for a build and writes the Claude Code handoff. |
@@ -29,7 +30,7 @@ A few notes on fit:
 
 ## Kitchen kit
 
-[`kitchen/`](kitchen/README.md) holds a project template and a check that says whether a project is set up to run the same build loop as the others: a rules file, an intent file, a PR gate with a ledger of misses, and a `gate.toml` naming its checks, hard stops and look-and-feel paths.
+[`kitchen/`](kitchen/README.md) holds a project template and a check that says whether a project is set up to run the same build loop as the others: a rules file, an intent file, a PR gate with a ledger of misses, and a `gate.toml` naming its checks, hard stops and look-and-feel paths. The gate also holds the part of [ui-rules](ui-rules/SKILL.md) a pattern can check.
 
 ## Install
 
@@ -52,6 +53,7 @@ Claude Code picks up a skill from its folder name and the `description` line at 
 - **simplify-pass**, **commit-split**, **docs-pass** and **handoff-prompt** come from Mitchell Hashimoto's prompts, shown on Show Me Your Stack S2-E1.
 - **karpathy-ideate** is adapted from the karpathy-guidelines skill in multica-ai/andrej-karpathy-skills.
 - **design-floor** is a digest of Impeccable (pbakaus, Apache 2.0), Hallmark (Nutlope, MIT) and Taste Skill (Leonxlnx, MIT).
+- **ui-rules** is a reworded digest of Grant Evans's X post of 22 Dec 2026 on correcting AI-generated UI (his own skill is `deslop-ui` in gwevans/skills), joined to design-doctrine.
 - **jury-score** adapts the `jury` skill by juliobsz (MIT). Not affiliated with Awwwards.
 
 ## License
