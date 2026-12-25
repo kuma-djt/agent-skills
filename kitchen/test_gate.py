@@ -99,6 +99,16 @@ class Look(unittest.TestCase):
     def test_other_changes_need_none(self):
         self.assertEqual(gate.check_look(CONFIG, {"src/a.ts"}, ""), [])
 
+    def test_a_look_path_may_not_add_what_the_ui_rules_rule_out(self):
+        ruled = gate.Config(tomllib.loads(SETTINGS + "[look.avoid]\n'-gradient\\(' = \"a gradient\"\n"))
+        added = "background: linear-gradient(red, blue);"
+        self.assertEqual(gate.check_look_lines(ruled, [("app/site.css", "+", added)]),
+                         [f"app/site.css adds a gradient: {added}"])
+        self.assertEqual(gate.check_look_lines(ruled, [("app/site.css", "-", added)]), [])
+        self.assertEqual(gate.check_look_lines(ruled, [("src/a.ts", "+", added)]), [])
+        self.assertEqual(gate.check_look_lines(ruled, [("app/site.css", "+", added + " /* gate: allow brief */")]), [])
+        self.assertEqual(gate.check_look_lines(CONFIG, [("app/site.css", "+", added)]), [])
+
 
 class Codex(unittest.TestCase):
     def test_codex_is_off_unless_asked_for(self):

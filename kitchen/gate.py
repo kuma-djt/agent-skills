@@ -9,7 +9,8 @@ shortcut patterns, look-and-feel paths, whether to wait for Codex) is read from 
   threads  No review thread on the PR is unresolved, bot findings included.
   codex    Codex's review of the PR has finished, if gate.toml asks for it. The job waits for it.
   hygiene  Lines the PR adds hold no shortcut the reviewer would have to catch by eye.
-  look     A PR that changes a look-and-feel path shows screenshots in its body.
+  look     A PR that changes a look-and-feel path shows screenshots in its body, and the lines it
+           adds there hold none of the patterns the repo lists under [look.avoid].
 
 It also lists the PR's hard stops: changes that always wait for the owner to merge by hand,
 however green the checks are. Hard stops never fail the gate.
@@ -69,6 +70,7 @@ class Config:
         self.look = gate["look"]["paths"]
         for p in self.look:
             self.stop_paths[p] = "the look"
+        self.look_avoid = gate["look"].get("avoid", {})
         # (pattern in a changed line, paths it applies to, "+" or "+-", what it means)
         self.stop_lines = [
             (s["pattern"], s.get("paths", ""), s.get("signs", "+"), s["means"])
@@ -184,6 +186,17 @@ def check_look(config, paths, body):
     if looks and not SCREENSHOT.search(body):
         return [f"changes the look ({', '.join(looks)}) and the PR body shows no screenshots"]
     return []
+
+
+def check_look_lines(config, lines):
+    """Added lines in a look-and-feel path that hold a pattern the repo's UI rules rule out."""
+    errors = []
+    for path, sign, text in lines:
+        if sign == "+" and "gate: allow" not in text and any(re.search(p, path) for p in config.look):
+            for pattern, what in config.look_avoid.items():
+                if re.search(pattern, text):
+                    errors.append(f"{path} adds {what}: {text.strip()}")
+    return errors
 
 
 def check_threads(repo, number):
@@ -372,7 +385,7 @@ def main():
     lines = changed_lines(paths, base)
     failures["claims"] = check_claims(body)
     failures["hygiene"] = check_hygiene(config, lines)
-    failures["look"] = check_look(config, paths, body)
+    failures["look"] = check_look(config, paths, body) + check_look_lines(config, lines)
 
     for name, errors in failures.items():
         print(f"{name}: {'ok' if not errors else f'{len(errors)} failing'}")
