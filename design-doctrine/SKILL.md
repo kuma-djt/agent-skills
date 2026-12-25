@@ -18,6 +18,7 @@ The doctrine has three lenses. They answer three different questions, and a buil
 - **Before building**: write the design brief (template below). Short. It exists to surface the conceptual model and the hazards before code hardens around them.
 - **While building**: every feature ships with its failure path. A feature with only a happy path is half built.
 - **Before shipping**: run the review and report findings (template below).
+- **Any screen** (a page, a dashboard, a terminal view): also run the `ui-rules` skill, before building and again before showing it. This doctrine decides what must be on the screen; `ui-rules` cuts and tidies the rest, and gives way wherever the two disagree.
 
 Scale the effort to the blast radius. A throwaway script gets three lines of hazard thinking. Anything that sends, spends, deletes, or stores other people's data gets the full pass. Do not gold-plate small things, and do not skip the pass on dangerous ones.
 
