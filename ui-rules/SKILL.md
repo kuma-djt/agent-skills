@@ -1,6 +1,6 @@
 ---
-name: ui-rules
-description: Rules for any screen an agent builds or changes, in a product, page, dashboard or terminal app: text, less UI, layout, behavior, consistency. Run with design-doctrine before building a screen and again before showing it.
+name: "ui-rules"
+description: "Rules for any screen an agent builds or changes (product, page, dashboard, terminal): text, less UI, layout, behavior, consistency. Run with design-doctrine before building and before showing."
 ---
 
 # UI rules
