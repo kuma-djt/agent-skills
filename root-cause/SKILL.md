@@ -19,6 +19,16 @@ Agents tend to answer a problem by writing a rule: a new line in CLAUDE.md, a RE
 4. **Prove it.** Show the reproduction now passes. Add a test only if it would catch this coming back and isn't redundant with an existing one.
 5. **Report.** One or two sentences: what broke, the root cause, what changed, how you checked.
 
+## If a code graph is on the machine
+
+Optional. If `codegraph` runs and the repo has a `.codegraph/` folder, use it at step 2 to see how far the suspect code reaches before reading files one by one. Run `codegraph sync` first if files changed since the index was built.
+
+- `codegraph callers <name> -f <file>`: who calls it. Most useful when the name is short or common and a text search drowns in hits.
+- `codegraph impact <name> -f <file>`: everything downstream of a change, in one answer.
+- `codegraph affected <files>`: which test files to run at step 4.
+
+Treat the answer as a lead, not proof. Calls made through a trait or interface are often missing (in one Rust repo it listed 2 where a text search found more than a dozen), so confirm with a text search before saying nothing else calls something. With no graph, skip this; the steps above stand alone. Leave `codegraph install` to the user, because it edits agent config files.
+
 ## On docs and instructions
 
 - Don't add a rule, warning or MD instruction to cover a bug the code could fix.
